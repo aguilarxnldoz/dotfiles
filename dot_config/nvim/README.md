@@ -48,3 +48,23 @@ triggers.
 
 `lazy-lock.json` is ignored by Git, so plugin revisions are not pinned by this
 repository and installations at different times can resolve different versions.
+
+## Tree-sitter
+
+This config uses the `main` branch of `nvim-treesitter`, which requires Neovim
+0.12+ and `tree-sitter-cli` 0.26.1+ in `PATH` (`brew install tree-sitter-cli` on
+macOS). The parser list is installed asynchronously on startup; new machines
+need to finish the installs and restart Neovim before highlighting is available
+for every language. `:TSUpdate` updates installed parsers to match the plugin's
+queries after upgrading the plugin.
+
+The config starts Neovim's Tree-sitter highlighting for any filetype with an
+available parser and enables the plugin's indentation where it has a query.
+`queries/vim/matchup.scm` adapts vim-matchup to the newer Vim parser; remove it
+when vim-matchup's upstream query supports that parser. To check the migration:
+
+```sh
+nvim --headless -u init.lua -i NONE -n -l tests/treesitter-migration.lua
+nvim --headless -u init.lua -i NONE -n -l tests/markdown-code-fences.lua
+nvim --headless -u init.lua -i NONE -n -l tests/async-await-highlight.lua
+```
