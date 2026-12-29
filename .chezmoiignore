@@ -1,0 +1,13 @@
+**/.DS_Store
+
+
+# neovim
+.config/nvim/tests/
+.config/nvim/.git
+.config/nvim/dot_git/
+
+# spotatui (credentials and runtime files)
+.config/spotatui/mcp.json
+.config/spotatui/client.yml
+.config/spotatui/config.yml.bak
+.config/spotatui/.gitignore

@@ -1,0 +1,14 @@
+**/.DS_Store
+dot_DS_Store
+tmp
+
+# Homebrew
+Brewfile.lock.json
+
+# git
+./git
+
+# spotatui
+.config/spotatui/mcp.json
+.config/spotatui/client.yml
+.config/spotatui/config.yml.bak

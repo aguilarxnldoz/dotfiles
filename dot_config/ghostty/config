@@ -1,0 +1,16 @@
+font-size = 13
+# font-thicken = true
+# font-family = "DepartureMono Nerd Font"
+window-padding-balance = true
+window-padding-x = 5
+# title = "traphouse🏚️"
+adjust-cell-height = 30%
+cursor-style = block
+macos-titlebar-style = transparent
+background-opacity = 0.95
+background-blur-radius = 20
+cursor-color = ec3257
+theme = Framer
+# macos-icon = custom
+# Keybinds
+keybind = super+\=new_split:right

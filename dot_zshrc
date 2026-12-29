@@ -1,0 +1,409 @@
+# neofetch
+command -v neofetch >/dev/null 2>&1 && neofetch
+
+
+
+
+# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+# Initialization code that may require console input (password prompts, [y/n]
+# confirmations, etc.) must go above this block; everything else may go below.
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+# If you come from bash you might have to change your $PATH.
+# export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
+
+# Path to your Oh My Zsh installation.
+export ZSH="$HOME/.oh-my-zsh"
+
+# Set name of the theme to load --- if set to "random", it will
+# load a random theme each time Oh My Zsh is loaded, in which case,
+# to know which specific one was loaded, run: echo $RANDOM_THEME
+# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
+ZSH_THEME="powerlevel10k/powerlevel10k"
+
+# Set list of themes to pick from when loading at random
+# Setting this variable when ZSH_THEME=random will cause zsh to load
+# a theme from this variable instead of looking in $ZSH/themes/
+# If set to an empty array, this variable will have no effect.
+# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
+
+# Uncomment the following line to use case-sensitive completion.
+# CASE_SENSITIVE="true"
+
+# Uncomment the following line to use hyphen-insensitive completion.
+# Case-sensitive completion must be off. _ and - will be interchangeable.
+# HYPHEN_INSENSITIVE="true"
+
+# Uncomment one of the following lines to change the auto-update behavior
+# zstyle ':omz:update' mode disabled  # disable automatic updates
+# zstyle ':omz:update' mode auto      # update automatically without asking
+# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
+
+# Uncomment the following line to change how often to auto-update (in days).
+# zstyle ':omz:update' frequency 13
+
+# Uncomment the following line if pasting URLs and other text is messed up.
+# DISABLE_MAGIC_FUNCTIONS="true"
+
+# Uncomment the following line to disable colors in ls.
+# DISABLE_LS_COLORS="true"
+
+# Uncomment the following line to disable auto-setting terminal title.
+# DISABLE_AUTO_TITLE="true"
+
+# Uncomment the following line to enable command auto-correction.
+# ENABLE_CORRECTION="true"
+
+# Uncomment the following line to display red dots whilst waiting for completion.
+# You can also set it to another string to have that shown instead of the default red dots.
+# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
+# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
+COMPLETION_WAITING_DOTS="true"
+
+# Uncomment the following line if you want to disable marking untracked files
+# under VCS as dirty. This makes repository status check for large repositories
+# much, much faster.
+# DISABLE_UNTRACKED_FILES_DIRTY="true"
+
+# Uncomment the following line if you want to change the command execution time
+# stamp shown in the history command output.
+# You can set one of the optional three formats:
+# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
+# or set a custom format using the strftime function format specifications,
+# see 'man strftime' for details.
+# HIST_STAMPS="mm/dd/yyyy"
+
+# Would you like to use another custom folder than $ZSH/custom?
+# ZSH_CUSTOM=/path/to/new-custom-folder
+
+# Which plugins would you like to load?
+# Standard plugins can be found in $ZSH/plugins/
+# Custom plugins may be added to $ZSH_CUSTOM/plugins/
+# Example format: plugins=(rails git textmate ruby lighthouse)
+# Add wisely, as too many plugins slow down shell startup.
+plugins=(git zsh-autosuggestions)
+
+source $ZSH/oh-my-zsh.sh
+
+# User configuration
+
+# LS -> EZA
+alias ls='eza'
+alias gcuts="ghostty +list-keybinds --default"
+alias mp="multipass"
+alias opc="opencode"
+
+# Toipe uses the terminal's bright green for correct letters and red for errors.
+toipe() {
+  if [[ ! -t 1 ]]; then
+    command toipe "$@"
+    return $?
+  fi
+
+  {
+    printf '\e]4;10;#ffffff\a\e]4;1;#c00000\a'
+    command toipe "$@"
+  } always {
+    printf '\e]104;1\a\e]104;10\a'
+  }
+}
+
+# Add --blossom and --maple presets to cbonsai.
+cbonsai() {
+  emulate -L zsh
+  local theme=""
+  local show_help=0
+  local has_color=0
+  local expect_value=0
+  local end_of_opts=0
+  local -a args=()
+  local arg flags ch
+  local i rc
+
+  for arg in "$@"; do
+    if (( end_of_opts )); then
+      args+=("$arg")
+      continue
+    fi
+
+    if (( expect_value )); then
+      args+=("$arg")
+      expect_value=0
+      continue
+    fi
+
+    case "$arg" in
+      --)
+        end_of_opts=1
+        args+=("$arg")
+        ;;
+      --blossom)
+        theme="blossom"
+        ;;
+      --maple)
+        theme="maple"
+        ;;
+      -h|--help)
+        show_help=1
+        args+=("$arg")
+        ;;
+      -k|--color)
+        has_color=1
+        expect_value=1
+        args+=("$arg")
+        ;;
+      --color=*)
+        has_color=1
+        args+=("$arg")
+        ;;
+      -t|-w|-m|-b|-c|-M|-L|-s|--time|--wait|--message|--base|--leaf|--multiplier|--life|--seed)
+        expect_value=1
+        args+=("$arg")
+        ;;
+      -[^-]*)
+        flags="${arg#-}"
+        for (( i = 1; i <= ${#flags}; i++ )); do
+          ch="${flags[i]}"
+          case "$ch" in
+            h)
+              show_help=1
+              ;;
+            k)
+              has_color=1
+              if (( i == ${#flags} )); then
+                expect_value=1
+              fi
+              break
+              ;;
+            t|w|m|b|c|M|L|s)
+              if (( i == ${#flags} )); then
+                expect_value=1
+              fi
+              break
+              ;;
+            W|C)
+              break
+              ;;
+          esac
+        done
+        args+=("$arg")
+        ;;
+      *)
+        args+=("$arg")
+        ;;
+    esac
+  done
+
+  if (( show_help )); then
+    command cbonsai "${args[@]}"
+    rc=$?
+    if (( rc == 0 )); then
+      printf '      --blossom          grow a pink cherry blossom tree\n'
+      printf '      --maple            grow a red, orange, and yellow maple tree\n'
+    fi
+    return $rc
+  fi
+
+  case "$theme" in
+    blossom)
+      command cbonsai -k '168,94,218,137' -c '✿,❀,*' "${args[@]}"
+      ;;
+    maple)
+      local cbonsai_bin
+      cbonsai_bin="$(whence -p cbonsai 2>/dev/null)"
+      if (( has_color )) || [[ -z "$cbonsai_bin" ]] || ! command -v python3 >/dev/null 2>&1; then
+        command cbonsai -k '196,94,208,137' -c '✶,✽,*' "${args[@]}"
+      else
+        python3 -c '
+import errno, fcntl, os, pty, re, select, signal, struct, sys, termios, tty
+
+sgr_re = re.compile(rb"\x1b\[([0-9;]*)m")
+tail_re = re.compile(rb"\x1b(?:\[[0-9;?]*)?$")
+color_map = {(196, False): 196, (208, False): 208, (196, True): 220, (208, True): 214}
+bold = False
+fg = None
+
+def write_all(fd, data):
+    view = memoryview(data)
+    while view:
+        n = os.write(fd, view)
+        view = view[n:]
+
+def rewrite(chunk):
+    def repl(m):
+        global bold, fg
+        raw = m.group(1)
+        codes = [0] if not raw else [int(x) if x else 0 for x in raw.split(b";")]
+        out = []
+        i = 0
+        old_bold = bold
+        saw_fg = False
+        while i < len(codes):
+            c = codes[i]
+            if c == 0:
+                bold = False
+                fg = None
+                out.append(b"0")
+            elif c == 1:
+                bold = True
+                out.append(b"1")
+            elif c == 22:
+                bold = False
+                out.append(b"22")
+            elif c == 39:
+                fg = None
+                out.append(b"39")
+            elif c == 38 and i + 2 < len(codes) and codes[i + 1] == 5:
+                fg = codes[i + 2]
+                saw_fg = True
+                mapped = color_map.get((fg, bold), fg)
+                out.extend((b"38", b"5", str(mapped).encode()))
+                i += 2
+            else:
+                if 30 <= c <= 37 or 90 <= c <= 97:
+                    fg = c
+                    saw_fg = True
+                out.append(str(c).encode())
+            i += 1
+        seq = b"\x1b[" + (b";".join(out) if raw else b"") + b"m"
+        if bold != old_bold and not saw_fg and fg in (196, 208):
+            seq += f"\x1b[38;5;{color_map[(fg, bold)]}m".encode()
+        return seq
+    return sgr_re.sub(repl, chunk)
+
+def sync_winsize(fd):
+    for tty_fd in (1, 0):
+        if os.isatty(tty_fd):
+            try:
+                ws = fcntl.ioctl(tty_fd, termios.TIOCGWINSZ, b"\x00" * 8)
+                fcntl.ioctl(fd, termios.TIOCSWINSZ, ws)
+                return
+            except OSError:
+                pass
+    try:
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+    except OSError:
+        pass
+
+master, slave = pty.openpty()
+sync_winsize(slave)
+pid = os.fork()
+if pid == 0:
+    os.close(master)
+    os.setsid()
+    fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
+    os.dup2(slave, 0)
+    os.dup2(slave, 1)
+    os.dup2(slave, 2)
+    if slave > 2:
+        os.close(slave)
+    os.execv(sys.argv[1], [sys.argv[1], "-k", "196,94,208,137", "-c", "✶,✽,*", *sys.argv[2:]])
+os.close(slave)
+
+signal.signal(signal.SIGWINCH, lambda s, f: sync_winsize(master))
+
+stdin_tty = os.isatty(0)
+old_tty = termios.tcgetattr(0) if stdin_tty else None
+carry = b""
+watch_stdin = stdin_tty
+
+try:
+    if stdin_tty:
+        tty.setraw(0)
+    while True:
+        fds = [master, 0] if watch_stdin else [master]
+        try:
+            ready, _, _ = select.select(fds, [], [])
+        except InterruptedError:
+            continue
+        if master in ready:
+            try:
+                data = os.read(master, 8192)
+            except OSError as e:
+                if e.errno == errno.EIO:
+                    break
+                raise
+            if not data:
+                break
+            buf = carry + data
+            m = tail_re.search(buf)
+            if m:
+                carry = m.group(0)
+                buf = buf[:m.start()]
+            else:
+                carry = b""
+            if buf:
+                write_all(1, rewrite(buf))
+        if watch_stdin and 0 in ready:
+            inp = os.read(0, 1024)
+            if not inp:
+                watch_stdin = False
+            else:
+                try:
+                    write_all(master, inp)
+                except OSError:
+                    watch_stdin = False
+    if carry:
+        write_all(1, rewrite(carry))
+finally:
+    if old_tty is not None:
+        termios.tcsetattr(0, termios.TCSADRAIN, old_tty)
+    os.close(master)
+
+_, status = os.waitpid(pid, 0)
+if os.WIFEXITED(status):
+    sys.exit(os.WEXITSTATUS(status))
+if os.WIFSIGNALED(status):
+    sys.exit(128 + os.WTERMSIG(status))
+sys.exit(1)
+' "$cbonsai_bin" "${args[@]}"
+      fi
+      ;;
+    *)
+      command cbonsai "${args[@]}"
+      ;;
+  esac
+}
+# export MANPATH="/usr/local/man:$MANPATH"
+
+# You may need to manually set your language environment
+# export LANG=en_US.UTF-8
+
+# Preferred editor for local and remote sessions
+# if [[ -n $SSH_CONNECTION ]]; then
+#   export EDITOR='vim'
+# else
+#   export EDITOR='nvim'
+# fi
+
+# Compilation flags
+# export ARCHFLAGS="-arch $(uname -m)"
+
+# Set personal aliases, overriding those provided by Oh My Zsh libs,
+# plugins, and themes. Aliases can be placed here, though Oh My Zsh
+# users are encouraged to define aliases within a top-level file in
+# the $ZSH_CUSTOM folder, with .zsh extension. Examples:
+# - $ZSH_CUSTOM/aliases.zsh
+# - $ZSH_CUSTOM/macos.zsh
+# For a full list of active aliases, run `alias`.
+#
+# Example aliases
+# alias zshconfig="mate ~/.zshrc"
+# alias ohmyzsh="mate ~/.oh-my-zsh"
+
+# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# bun completions
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# fzf theme
+export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+${FZF_DEFAULT_OPTS} }--border=rounded --preview-window=border-rounded --padding=0 --margin=0 --prompt='> ' --marker='>' --pointer='◆' --separator='─' --scrollbar='│' --layout=default --info=default --color=fg:#d0d0d0,fg+:#d0d0d0,bg:#121212,bg+:#333333 --color=hl:#5f87af,hl+:#5fd7ff,info:#afaf87,marker:#87ff00 --color=prompt:#ffffff,spinner:#DC143C,pointer:#af5fff,header:#87afaf --color=border:#DC143C,label:#aeaeae,query:#d9d9d9"
+
+. "$HOME/.local/bin/env"
