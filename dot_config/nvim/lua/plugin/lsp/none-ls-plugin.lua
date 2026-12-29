@@ -35,7 +35,7 @@ return {
 			for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr })) do
 				if
 					(client.name == "null-ls" or client.name == "none-ls")
-					and client.supports_method("textDocument/formatting")
+					and client:supports_method("textDocument/formatting")
 				then
 					has_none_ls = true
 				end

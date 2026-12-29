@@ -4,7 +4,6 @@ local palette = {
   fg = "#c0caf5",
   black = "#414868",
   red = "#e87088",
-  crimson = "#DC143C",
   green = "#9ece6a",
   yellow = "#dec76e",
   orange = "#ff9e64",
@@ -24,7 +23,6 @@ local function apply()
     FloatBorder = palette.blue,
     FloatTitle = palette.blue,
     MsgArea = "#F93943",
-    MsgSeparator = palette.crimson,
     CursorLineNr = palette.white,
     LineNr = palette.black,
     NonText = palette.black,
@@ -154,6 +152,34 @@ local function apply()
 
   for group, color in pairs(treesitter_groups) do
     set(0, group, { fg = color })
+  end
+
+  local diff_groups = {
+    DiffAdd = { bg = "#1a2e25" },
+    DiffDelete = { bg = "#3b1923", fg = "#7a3040" },
+    DiffChange = { bg = "#281e2b" },
+    DiffText = { bg = "#592233", bold = true },
+    Added = { fg = palette.green },
+    Changed = { fg = palette.yellow },
+    Removed = { fg = "#ff5555" },
+    diffAdded = { fg = palette.green },
+    diffRemoved = { fg = "#ff5555" },
+    diffChanged = { fg = palette.yellow },
+    diffFile = { fg = palette.red, bold = true },
+    diffNewFile = { fg = palette.green, bold = true },
+    diffOldFile = { fg = "#ff5555", bold = true },
+    diffLine = { fg = palette.magenta },
+    diffIndexLine = { fg = palette.blue },
+    GitConflictCurrent = { bg = "#3b1923" },
+    GitConflictCurrentLabel = { bg = "#6e2639", fg = "#ffd6de", bold = true },
+    GitConflictIncoming = { bg = "#1a2e25" },
+    GitConflictIncomingLabel = { bg = "#2b5240", fg = "#d4f5e2", bold = true },
+    GitConflictAncestor = { bg = "#281e2b" },
+    GitConflictAncestorLabel = { bg = "#4a3352", fg = "#e4d4f5", bold = true },
+  }
+
+  for group, opts in pairs(diff_groups) do
+    set(0, group, opts)
   end
 end
 

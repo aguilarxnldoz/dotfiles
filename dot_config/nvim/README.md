@@ -36,6 +36,13 @@ can download plugins and other tools; it is not a read-only operation.
 Plugin-specific mappings and settings can also live in the relevant plugin's
 specification rather than in `keymaps.lua`.
 
+## Completion
+
+`init.lua` sets `vim.g.completion_engine` to either `"native"` or `"cmp"`.
+Native Neovim LSP completion is the default. Change it to `"cmp"` to re-enable
+the nvim-cmp setup, then restart Neovim. The cmp LSP capabilities are configured
+only in cmp mode.
+
 ## Plugin discovery
 
 `lua/plugin/init.lua` imports the four plugin categories. When lazy.nvim imports
